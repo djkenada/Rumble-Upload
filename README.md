@@ -25,7 +25,7 @@ A Windows desktop app that batch uploads video files from your computer to Rumbl
 
 | Requirement | Details |
 |-------------|---------|
-| **OS** | Windows 10 or Windows 11 |
+| **OS** | Windows 10 or Windows 11 (Linux from source, see below) |
 | **Browser** | Google Chrome (any recent version) |
 | **Account** | A Rumble account |
 | **Python** | Only to run from source: Python 3.12 or newer |
@@ -50,6 +50,18 @@ cd Rumble-Upload
 pip install -r requirements.txt
 python main.py
 ```
+
+### Linux (from source)
+
+There is no Linux build, but the app runs from source on Linux with Google Chrome installed at `/usr/bin/google-chrome`. It has been reported working by a contributor and is not tested by the maintainer.
+
+The app's window uses Tkinter, which is part of Python but is packaged separately on Debian and Ubuntu. It cannot be installed with pip, so it is not in `requirements.txt`. Install it once with your system package manager:
+
+```bash
+sudo apt install python3-tk
+```
+
+Then follow the steps above (use `python3` and `pip3` if `python` and `pip` are not available).
 
 ### Building the exe
 
