@@ -227,6 +227,7 @@ class App(ctk.CTk):
             m.description = updates["description"]
             m.tags = updates["tags"]
             m.category = updates.get("category", m.category)
+            m.secondary_category = updates.get("secondary_category", m.secondary_category)
             self.video_queue.update_video(m)
             self._log(f"Saved: {m.title}")
 

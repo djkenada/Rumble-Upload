@@ -199,15 +199,16 @@ def _wait_for_file_upload(driver, progress_callback=None, poll_interval=2):
         time.sleep(poll_interval)
 
 
-def _select_category(driver, dialog, category: str):
-    """Pick the primary category. Studio pre-fills the one used last time, so always set it."""
+def _select_category(driver, dialog, category: str, selector_index: int = 0):
+    """Pick a category; Studio pre-fills the primary category used last time."""
+    category_label = "Primary category" if selector_index == 0 else "Secondary category"
     dropdowns = dialog.find_elements(By.XPATH, ".//button[img[@alt='Down arrow']]")
-    if not dropdowns:
-        raise RuntimeError("Category selector not found.")
-    primary = dropdowns[0]
-    if primary.text.strip() == category:
+    if len(dropdowns) <= selector_index:
+        raise RuntimeError(f"{category_label} selector not found.")
+    selector = dropdowns[selector_index]
+    if selector.text.strip() == category:
         return
-    _click(driver, primary, "Category")
+    _click(driver, selector, category_label)
     time.sleep(0.8)
     search = _visible(driver.find_elements(By.CSS_SELECTOR, "input[placeholder='Search']"))
     if search:
@@ -216,14 +217,16 @@ def _select_category(driver, dialog, category: str):
     options = _visible(driver.find_elements(
         By.XPATH, f"//span[normalize-space()=\"{category}\" and not(ancestor::button)]"))
     if not options:
-        # Close the list again and report
-        primary.click()
+        selector.click()
         raise RuntimeError(f"Rumble has no category called '{category}'.")
     options[0].click()
     time.sleep(0.6)
-    chosen = dialog.find_elements(By.XPATH, ".//button[img[@alt='Down arrow']]")[0].text.strip()
+    dropdowns = dialog.find_elements(By.XPATH, ".//button[img[@alt='Down arrow']]")
+    if len(dropdowns) <= selector_index:
+        raise RuntimeError(f"{category_label} selector disappeared after choosing '{category}'.")
+    chosen = dropdowns[selector_index].text.strip()
     if chosen != category:
-        raise RuntimeError(f"Category did not change to '{category}' (shows '{chosen}').")
+        raise RuntimeError(f"{category_label} did not change to '{category}' (shows '{chosen}').")
 
 
 def round_schedule(dt):
@@ -340,6 +343,7 @@ def upload_video(driver: webdriver.Chrome, metadata: VideoMetadata, progress_cal
     # Studio requires a description; fall back to the title rather than fail.
     description = (metadata.description or "").strip()[:DESCRIPTION_MAX] or title
     category = metadata.category or DEFAULT_CATEGORY
+    secondary_category = metadata.secondary_category
 
     print(f"[Rumble] Starting upload for: {title}")
     print(f"[Rumble] File: {metadata.local_file_path}")
@@ -392,6 +396,9 @@ def upload_video(driver: webdriver.Chrome, metadata: VideoMetadata, progress_cal
     report(0.05, "Setting category...")
     _select_category(driver, dialog, category)
     print(f"[Rumble] Category: {category}")
+    if secondary_category:
+        _select_category(driver, dialog, secondary_category, selector_index=1)
+        print(f"[Rumble] Secondary category: {secondary_category}")
 
     tags_str = ", ".join(t.strip() for t in (metadata.tags or [])[:10] if t.strip())
     if tags_str:

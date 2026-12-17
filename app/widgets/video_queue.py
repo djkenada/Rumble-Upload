@@ -83,6 +83,8 @@ class VideoQueueItem(ctk.CTkFrame):
         self.title_label.configure(text=display_title(m))
 
         info_parts = [m.category] if m.category else []
+        if m.secondary_category:
+            info_parts.append(m.secondary_category)
         if m.status == "error" and m.error_message:
             info_parts.append(m.error_message[:60])
         if m.scheduled_date:
