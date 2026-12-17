@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from app.utils.config import DEFAULT_CATEGORY, DEFAULT_SUB_CATEGORY, RUMBLE_CATEGORIES
 
 @dataclass
 class VideoMetadata:
@@ -10,7 +11,8 @@ class VideoMetadata:
     title: str = ""
     description: str = ""
     tags: list[str] = field(default_factory=list)
-    category: str = "News"  # one of config.RUMBLE_CATEGORIES
+    category: str = DEFAULT_CATEGORY
+    secondary_category: str = DEFAULT_SUB_CATEGORY
     # Optional image the user attached; also never deleted by the app.
     thumbnail_local_path: str | None = None
     scheduled_date: datetime | None = None

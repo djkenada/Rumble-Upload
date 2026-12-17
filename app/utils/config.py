@@ -23,3 +23,4 @@ RUMBLE_CATEGORIES = [
     "Technology", "Travel", "Viral", "Vlogs",
 ]
 DEFAULT_CATEGORY = "News"
+DEFAULT_SUB_CATEGORY = ""

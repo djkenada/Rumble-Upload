@@ -5,7 +5,7 @@ import customtkinter as ctk
 from PIL import Image
 
 from app.models.video_metadata import VideoMetadata
-from app.utils.config import DEFAULT_CATEGORY, RUMBLE_CATEGORIES
+from app.utils.config import DEFAULT_CATEGORY, DEFAULT_SUB_CATEGORY, RUMBLE_CATEGORIES
 
 
 THUMBNAIL_FILE_TYPES = [
@@ -60,9 +60,15 @@ class MetadataEditor(ctk.CTkFrame):
         self.category_menu.set(DEFAULT_CATEGORY)
         self.category_menu.grid(row=0, column=1, sticky="w", padx=(8, 0))
 
+        # Secondary category
+        ctk.CTkLabel(self, text="Secondary category:").grid(row=8, column=0, sticky="w", padx=10, pady=(5, 0), columnspan=3)
+        self.secondary_category_entry = ctk.CTkEntry(self, placeholder_text="(optional)")
+        self.secondary_category_entry.grid(row=8, column=1, sticky="w", padx=10, pady=(5, 0), columnspan=3)
+        self.secondary_category_entry.insert(0, DEFAULT_SUB_CATEGORY)
+
         # Thumbnail: preview on the left, attach/remove controls beside it
         thumb_row = ctk.CTkFrame(self, fg_color="transparent")
-        thumb_row.grid(row=8, column=0, sticky="ew", padx=10, pady=(4, 8), columnspan=3)
+        thumb_row.grid(row=9, column=0, sticky="ew", padx=10, pady=(4, 8), columnspan=3)
         thumb_row.grid_columnconfigure(1, weight=1)
 
         self.thumb_label = ctk.CTkLabel(thumb_row, text="[No thumbnail]", width=THUMB_SIZE[0], height=THUMB_SIZE[1],
@@ -85,10 +91,10 @@ class MetadataEditor(ctk.CTkFrame):
 
         # Save button
         self.save_btn = ctk.CTkButton(self, text="Save Changes", command=self._handle_save, width=120)
-        self.save_btn.grid(row=9, column=0, padx=10, pady=(0, 10), sticky="w")
+        self.save_btn.grid(row=10, column=0, padx=10, pady=(0, 10), sticky="w")
 
         self.status_label = ctk.CTkLabel(self, text="", text_color="green")
-        self.status_label.grid(row=9, column=1, padx=5, pady=(0, 10), sticky="w")
+        self.status_label.grid(row=10, column=1, padx=5, pady=(0, 10), sticky="w")
 
     def _show_thumbnail(self, path: str | None) -> bool:
         """Show the image at path in the preview. Returns False if it can't be read."""
@@ -153,6 +159,8 @@ class MetadataEditor(ctk.CTkFrame):
             self.tags_entry.insert(0, ", ".join(metadata.tags[:10]))
 
         self.category_menu.set(metadata.category if metadata.category in RUMBLE_CATEGORIES else DEFAULT_CATEGORY)
+        self.secondary_category_entry.delete(0, "end")
+        self.secondary_category_entry.insert(0, metadata.secondary_category)
 
         self._show_thumbnail(metadata.thumbnail_local_path)
 
@@ -165,6 +173,7 @@ class MetadataEditor(ctk.CTkFrame):
             "description": self.desc_textbox.get("1.0", "end").strip(),
             "tags": [t.strip() for t in self.tags_entry.get().split(",") if t.strip()],
             "category": self.category_menu.get(),
+            "secondary_category": self.secondary_category_entry.get().strip(),
         }
 
     def _handle_save(self):
@@ -178,6 +187,7 @@ class MetadataEditor(ctk.CTkFrame):
         self.desc_textbox.delete("1.0", "end")
         self.tags_entry.delete(0, "end")
         self.category_menu.set(DEFAULT_CATEGORY)
+        self.secondary_category_entry.delete(0, "end")
         self._show_thumbnail(None)
         self.status_label.configure(text="")
 
@@ -188,5 +198,6 @@ class MetadataEditor(ctk.CTkFrame):
         self.tags_entry.configure(state=state)
         self.save_btn.configure(state=state)
         self.category_menu.configure(state=state)
+        self.secondary_category_entry.configure(state=state)
         self.thumb_btn.configure(state=state)
         self.thumb_clear_btn.configure(state=state)

@@ -87,10 +87,10 @@ Click **"Add Video Files"** and pick one or more videos. Each one appears in the
 
 ### 4. Review & Edit
 Click a video in the queue to edit it on the right:
-- Edit the title, description, and tags, pick a category, then click **"Save Changes"**
+- Edit the title, description, and tags, pick a primary category and optional secondary category, then click **"Save Changes"**
 - Rumble Studio limits titles to 100 characters and requires a description; if you leave the description empty, the title is used
 - Up to 10 tags are sent, separated by commas
-- Categories: Automotive, Cooking, Entertainment, Finance & Crypto, Gaming, Health & Science, HowTo, Music, News, Podcasts, Sports, Technology, Travel, Viral, Vlogs
+- Primary and secondary categories: Automotive, Cooking, Entertainment, Finance & Crypto, Gaming, Health & Science, HowTo, Music, News, Podcasts, Sports, Technology, Travel, Viral, Vlogs
 - Click **"Attach Thumbnail"** to pick a JPG or PNG (applies immediately), or **"Remove"** to clear it
 
 ### 5. Schedule (optional)
@@ -111,12 +111,12 @@ Click **"Upload All"**. The app uploads each ready video in turn, waiting for Ru
 ```
 Video file on disk
       │
-      ├── Title, description, tags, category (edited in the app)
+      ├── Title, description, tags, primary and optional secondary categories (edited in the app)
       ├── Thumbnail (optional)
       └── Schedule date/time (optional)
       v
 Rumble Studio "Upload video"
-      ├── Step 1: file, title, description, category, tags, thumbnail
+      ├── Step 1: file, title, description, categories, tags, thumbnail
       ├── waits for the file upload and Rumble's checks to finish
       ├── Step 2: Public or Scheduled, terms checkboxes
       └── Finish
